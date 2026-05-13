@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grecia · Examen PRO</title>
+
+<style>
+:root{
+--bg:#0f172a;
+--card:#111827;
+--accent:#38bdf8;
+--ok:#22c55e;
+--bad:#ef4444;
+--text:#e5e7eb;
+}
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(180deg,#020617,#0f172a);
+color:var(--text);
+}
+
+.wrap{
+width:min(1200px,95vw);
+margin:auto;
+padding:20px;
+}
+
+h1,h2{
+text-align:center;
+}
+
+.card{
+background:var(--card);
+padding:20px;
+border-radius:20px;
+margin-bottom:25px;
+border:1px solid #1f2937;
+}
+
+.question{
+background:#0b1220;
+padding:15px;
+border-radius:14px;
+margin-bottom:15px;
+}
+
+button{
+background:var(--accent);
+border:none;
+padding:10px 18px;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+margin-top:10px;
+color:white;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+input, select{
+padding:10px;
+border-radius:10px;
+border:none;
+margin-top:10px;
+width:260px;
+}
+
+textarea{
+width:100%;
+height:90px;
+border-radius:10px;
+padding:10px;
+margin-top:10px;
+}
+
+.feedback{
+margin-top:10px;
+font-weight:bold;
+}
+
+.ok{
+color:var(--ok);
+}
+
+.bad{
+color:var(--bad);
+}
+
+.model{
+background:#1e293b;
+padding:10px;
+border-radius:10px;
+margin-top:10px;
+}
+
+.finalBtn{
+display:block;
+text-align:center;
+padding:20px;
+background:#22c55e;
+color:white;
+font-size:22px;
+font-weight:bold;
+border-radius:18px;
+text-decoration:none;
+margin-top:40px;
+}
+
+.finalBtn:hover{
+background:#16a34a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<h1>🏛️ GRECIA · EXAMEN PRO</h1>
+
+<div class="card">
+<h2>🧠 BLOQUE 1 — TIPO TEST</h2>
+<div id="test"></div>
+<button onclick="corregirTest()">✅ Corregir Tipo Test</button>
+<div id="resultadoTest" class="feedback"></div>
+</div>
+
+<div class="card">
+<h2>✍️ BLOQUE 2 — COMPLETA</h2>
+<div id="completa"></div>
+<button onclick="corregirCompleta()">✅ Corregir Completa</button>
+<div id="resultadoCompleta" class="feedback"></div>
+</div>
+
+<div class="card">
+<h2>⚔️ BLOQUE 3 — VERDADERO O FALSO</h2>
+<div id="vf"></div>
+<button onclick="corregirVF()">✅ Corregir Verdadero/Falso</button>
+<div id="resultadoVF" class="feedback"></div>
+</div>
+
+<div class="card">
+<h2>🔗 BLOQUE 4 — RELACIONA CON DESPLEGABLES</h2>
+<div id="une"></div>
+<button onclick="corregirUne()">✅ Corregir Relaciona</button>
+<div id="resultadoUne" class="feedback"></div>
+</div>
+
+<div class="card">
+<h2>🏛️ BLOQUE 5 — PREGUNTAS CORTAS</h2>
+<div id="cortas"></div>
+<button onclick="mostrarModelos()">✅ Mostrar modelos para copiar y corregir</button>
+<div id="modelos"></div>
+</div>
+
+<a class="finalBtn"
+href="https://docs.google.com/forms/d/e/1FAIpQLSchfFpfE4CwVwA4P-fUtnfpuZdUgB0oyMtWLf_sDwlmgd-4tQ/viewform?usp=publish-editor"
+target="_blank">
+📝 REGISTRAR NOTA EN GOOGLE FORM
+</a>
+
+</div>
+
+<script>
+const preguntasTest = [
+["¿Qué era una polis?",["Un templo","Una ciudad-Estado","Un dios"],1],
+["¿Qué cultura se desarrolló en Creta?",["Micénica","Helenística","Minoica"],2],
+["¿Qué polis destacó por su democracia?",["Esparta","Atenas","Macedonia"],1],
+["¿Dónde estaba el ágora?",["Parte alta","Plaza principal","Murallas"],1],
+["¿Quién podía votar en Atenas?",["Mujeres","Metecos","Ciudadanos varones"],2],
+["¿Qué guerra enfrentó Atenas y Esparta?",["Médicas","Peloponeso","Troya"],1],
+["¿Qué rey extendió el imperio griego?",["Pericles","Alejandro Magno","Homero"],1],
+["¿Qué edificio era un templo griego?",["Epidauro","Partenón","Ecclesía"],1],
+["¿Qué orden tiene volutas?",["Dórico","Jónico","Corintio"],1],
+["¿Qué representaba la tragedia?",["Historia alegre","Historia científica","Historia con final trágico"],2]
+];
+
+let testHTML="";
+preguntasTest.forEach((p,i)=>{
+testHTML+=`
+<div class="question">
+<p>${i+1}. ${p[0]}</p>
+<label><input type="radio" name="t${i}" value="0"> ${p[1][0]}</label><br>
+<label><input type="radio" name="t${i}" value="1"> ${p[1][1]}</label><br>
+<label><input type="radio" name="t${i}" value="2"> ${p[1][2]}</label><br>
+</div>`;
+});
+document.getElementById("test").innerHTML=testHTML;
+
+function corregirTest(){
+let puntos=0;
+preguntasTest.forEach((p,i)=>{
+let radios=document.getElementsByName("t"+i);
+for(let r of radios){
+if(r.checked && parseInt(r.value)===p[2]) puntos++;
+}
+});
+document.getElementById("resultadoTest").innerHTML="🏆 Puntuación: "+puntos+"/10";
+}
+
+const completaPreguntas=[
+["La parte alta de la polis era la","acrópolis"],
+["La plaza comercial era el","ágora"],
+["Los griegos se llamaban a sí mismos","helenos"],
+["Las guerras contra Persia fueron las guerras","médicas"],
+["La mezcla cultural griega y oriental se llama","helenismo"],
+["El principal templo de Atenas era el","partenón"],
+["Los guerreros griegos eran los","hoplitas"],
+["El dios del mar era","poseidón"],
+["La cultura de Creta era la","minoica"],
+["El teatro griego aprovechaba la","pendiente"]
+];
+
+let completaHTML="";
+completaPreguntas.forEach((p,i)=>{
+completaHTML+=`
+<div class="question">
+<p>${i+1}. ${p[0]} __________.</p>
+<input id="c${i}">
+</div>`;
+});
+document.getElementById("completa").innerHTML=completaHTML;
+
+function corregirCompleta(){
+let puntos=0;
+let feedback="";
+completaPreguntas.forEach((p,i)=>{
+let val=document.getElementById("c"+i).value.toLowerCase().trim();
+if(val.includes(p[1])){
+puntos++;
+}else{
+feedback+=`<p>❌ ${i+1}. Respuesta correcta: <strong>${p[1]}</strong></p>`;
+}
+});
+document.getElementById("resultadoCompleta").innerHTML=
+"🏆 Puntuación: "+puntos+"/10"+feedback;
+}
+
+const vfPreguntas=[
+["La democracia surgió en Esparta.",false,"La democracia surgió en Atenas."],
+["Los metecos tenían derechos políticos.",false,"Los metecos no tenían derechos políticos."],
+["El Partenón era un templo.",true,"El Partenón era un templo griego."],
+["Alejandro Magno conquistó Egipto.",true,"Alejandro Magno conquistó Egipto."],
+["Las polis tenían siempre el mismo gobierno.",false,"Cada polis tenía su propio gobierno."],
+["Zeus era el dios del mar.",false,"Poseidón era el dios del mar. Zeus era el padre de los dioses."],
+["El ágora era la plaza principal.",true,"El ágora era la plaza principal y comercial."],
+["La tragedia tenía final feliz.",false,"La tragedia tenía un desenlace trágico."],
+["Los Juegos Olímpicos nacieron en Grecia.",true,"Los Juegos Olímpicos se celebraban en Olimpia en honor a Zeus."],
+["Las mujeres tenían derechos políticos en Atenas.",false,"Las mujeres no tenían derechos políticos en Atenas."]
+];
+
+let vfHTML="";
+vfPreguntas.forEach((p,i)=>{
+vfHTML+=`
+<div class="question">
+<p>${i+1}. ${p[0]}</p>
+<label><input type="radio" name="vf${i}" value="true"> Verdadero</label>
+<label><input type="radio" name="vf${i}" value="false"> Falso</label>
+</div>`;
+});
+document.getElementById("vf").innerHTML=vfHTML;
+
+function corregirVF(){
+let puntos=0;
+let feedback="";
+vfPreguntas.forEach((p,i)=>{
+let radios=document.getElementsByName("vf"+i);
+let respondida=false;
+for(let r of radios){
+if(r.checked){
+respondida=true;
+if(String(p[1])===r.value){
+puntos++;
+}else{
+feedback+=`<p>❌ ${i+1}. ${p[2]}</p>`;
+}
+}
+}
+if(!respondida){
+feedback+=`<p>⚠️ ${i+1}. No respondida. ${p[2]}</p>`;
+}
+});
+document.getElementById("resultadoVF").innerHTML=
+"🏆 Puntuación: "+puntos+"/10"+feedback;
+}
+
+const preguntasUne=[
+["Acrópolis","Parte alta"],
+["Ágora","Plaza comercial"],
+["Ecclesía","Asamblea"],
+["Zeus","Dios principal"],
+["Poseidón","Mar"],
+["Ares","Guerra"],
+["Dórico","Sin basa"],
+["Jónico","Volutas"],
+["Corintio","Hojas de acanto"],
+["Partenón","Templo"]
+];
+
+const opcionesUne=[
+"Parte alta",
+"Plaza comercial",
+"Asamblea",
+"Dios principal",
+"Mar",
+"Guerra",
+"Sin basa",
+"Volutas",
+"Hojas de acanto",
+"Templo",
+"Teatro",
+"Monarquía",
+"Colonia",
+"Guerrero"
+];
+
+let uneHTML="";
+preguntasUne.forEach((p,i)=>{
+uneHTML+=`
+<div class="question">
+<p>${i+1}. <strong>${p[0]}</strong></p>
+<select id="u${i}">
+<option value="">Selecciona una opción</option>
+${opcionesUne.map(op=>`<option value="${op}">${op}</option>`).join("")}
+</select>
+</div>`;
+});
+document.getElementById("une").innerHTML=uneHTML;
+
+function corregirUne(){
+let puntos=0;
+let feedback="";
+preguntasUne.forEach((p,i)=>{
+let val=document.getElementById("u"+i).value;
+if(val===p[1]){
+puntos++;
+}else{
+feedback+=`<p>❌ ${i+1}. ${p[0]} → <strong>${p[1]}</strong></p>`;
+}
+});
+document.getElementById("resultadoUne").innerHTML=
+"🏆 Puntuación: "+puntos+"/10"+feedback;
+}
+
+const preguntasCortas=[
+["¿Qué era una polis?","Una polis era una ciudad-Estado con gobierno, leyes, moneda y ejército propios."],
+["¿Qué fue el helenismo?","El helenismo fue la mezcla de la cultura griega con culturas orientales tras las conquistas de Alejandro Magno."],
+["¿Por qué fundaron colonias los griegos?","Los griegos fundaron colonias para buscar tierras de cultivo, ampliar el comercio y reducir el exceso de población."],
+["¿Qué era el ágora?","El ágora era la plaza principal de la polis, donde se desarrollaban el comercio y la vida pública."],
+["¿Qué era la acrópolis?","La acrópolis era la parte alta y fortificada de la ciudad, donde estaban los principales templos."],
+["¿Qué eran las guerras médicas?","Las guerras médicas fueron los enfrentamientos entre los griegos y los persas, con victorias griegas como Maratón y Salamina."],
+["¿Qué ocurrió en las guerras del Peloponeso?","En las guerras del Peloponeso se enfrentaron Atenas y Esparta, y Atenas fue derrotada."],
+["¿Quién fue Alejandro Magno?","Alejandro Magno fue el rey de Macedonia que conquistó un gran imperio y difundió la cultura griega."],
+["¿Qué heredamos de la cultura griega?","Heredamos la democracia, la filosofía, el teatro, la historia, la geografía, los Juegos Olímpicos y muchas palabras científicas."],
+["¿Cómo era el arte griego?","El arte griego buscaba la belleza ideal, la proporción, la armonía y la representación perfecta del cuerpo humano."]
+];
+
+let cortasHTML="";
+preguntasCortas.forEach((p,i)=>{
+cortasHTML+=`
+<div class="question">
+<p>${i+1}. ${p[0]}</p>
+<textarea placeholder="Escribe aquí tu respuesta..."></textarea>
+</div>`;
+});
+document.getElementById("cortas").innerHTML=cortasHTML;
+
+function mostrarModelos(){
+let modelosHTML="<h2>✅ MODELOS PARA CORREGIR Y COPIAR</h2>";
+preguntasCortas.forEach((p,i)=>{
+modelosHTML+=`
+<div class="model">
+<p><strong>${i+1}. ${p[0]}</strong></p>
+<p>✍️ MODELO: ${p[1]}</p>
+</div>`;
+});
+document.getElementById("modelos").innerHTML=modelosHTML;
+}
+</script>
+
+</body>
+</html>
